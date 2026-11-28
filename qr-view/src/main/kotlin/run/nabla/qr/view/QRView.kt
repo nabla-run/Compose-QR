@@ -2,69 +2,63 @@ package run.nabla.qr.view
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
-import run.nabla.qr.extensions.QRType
+import run.nabla.qr.QRType
 import run.nabla.qr.extensions.generateQR
 import run.nabla.qr.extensions.renderImage
-import java.util.concurrent.Executors
 
 @Composable
 fun QRImage(
+    text: String,
     modifier: Modifier = Modifier,
     type: QRType = QRType.SQUARE,
-    imageSize: Size = Size(height = 300f, width = 300f),
-    onBitmapCreate: (Bitmap) -> Unit = {},
-    text: String
+    size: DpSize = DpSize(300.dp, 300.dp),
+    contentDescription: String? = null,
+    onBitmapCreate: (Result<Bitmap>) -> Unit = {}
 ) {
-    var qrCodeImage by remember(text) { mutableStateOf<ImageBitmap?>(null) }
+    val density = LocalDensity.current
+    val widthPx = with(density) { size.width.roundToPx() }
+    val heightPx = with(density) { size.height.roundToPx() }
+    val currentOnBitmapCreate by rememberUpdatedState(onBitmapCreate)
 
-    LaunchedEffect(text) {
-        val qrCode = withContext(Executors.newSingleThreadExecutor().asCoroutineDispatcher()) {
-            text.generateQR()
+    val image by produceState<ImageBitmap?>(null, text, type, widthPx, heightPx) {
+        value = null
+        val result = withContext(Dispatchers.Default) {
+            // runCatching inside withContext: cancellation must propagate, not be swallowed.
+            runCatching {
+                text.generateQR().renderImage(
+                    type = type,
+                    width = widthPx,
+                    height = heightPx,
+                    quietZone = 4
+                )
+            }
         }
-
-        val qrCodeBitmap = qrCode.renderImage(
-            type = type,
-            width = imageSize.width.toInt(),
-            height = imageSize.height.toInt(),
-            quietZone = 4
-        ).also(onBitmapCreate)
-
-        withContext(Dispatchers.Main) {
-            qrCodeImage = qrCodeBitmap.asImageBitmap()
-        }
+        currentOnBitmapCreate(result)
+        value = result.getOrNull()?.asImageBitmap()
     }
 
-    Box(
-        modifier = Modifier
-    ) {
-        qrCodeImage?.let { imageBitmap ->
-            Image(
-                bitmap = imageBitmap,
-                contentDescription = null,
-                modifier = modifier
-            )
-        } ?: run {
-            Spacer(
-                modifier = Modifier
-                    .size(imageSize.width.dp, imageSize.height.dp)
-            )
-        }
+    val bitmap = image
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap,
+            contentDescription = contentDescription,
+            modifier = modifier.size(size)
+        )
+    } else {
+        Spacer(modifier = modifier.size(size))
     }
 }

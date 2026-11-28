@@ -4,27 +4,17 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.google.zxing.qrcode.encoder.Encoder
 import com.google.zxing.qrcode.encoder.QRCode
-import java.lang.Integer.max
-import java.lang.Integer.min
-
-enum class QRType {
-    SQUARE,
-    ROUND
-}
+import run.nabla.qr.QRType
+import kotlin.math.max
+import kotlin.math.min
 
 internal fun String.generateQR(): QRCode {
-    val hints = HashMap<EncodeHintType?, Any?>()
-    hints[EncodeHintType.ERROR_CORRECTION] = ErrorCorrectionLevel.H
-    return Encoder.encode(
-        this,
-        ErrorCorrectionLevel.H,
-        hints
-    )
+    val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.H)
+    return Encoder.encode(this, ErrorCorrectionLevel.H, hints)
 }
 
 internal fun QRCode.renderImage(
@@ -49,39 +39,23 @@ internal fun QRCode.renderImage(
     val multiple = min(outputWidth / qrWidth, outputHeight / qrHeight)
     val leftPadding = (outputWidth - input.width * multiple) / 2
     val topPadding = (outputHeight - input.height * multiple) / 2
-    val circleSize = multiple
 
     for (inputY in 0 until input.height) {
-        val outputY = topPadding + multiple * inputY
+        val top = (topPadding + multiple * inputY).toFloat()
+        val bottom = top + multiple
         for (inputX in 0 until input.width) {
-            val outputX = leftPadding + multiple * inputX
-            if (input.get(inputX, inputY) == 1.toByte() &&
-                !((inputX <= 7 && inputY <= 7) ||
-                        (inputX >= input.width - 7 && inputY <= 7) ||
-                        (inputX <= 7 && inputY >= input.height - 7))
+            if (input.get(inputX, inputY) != 1.toByte() ||
+                (inputX <= 7 && inputY <= 7) ||
+                (inputX >= input.width - 7 && inputY <= 7) ||
+                (inputX <= 7 && inputY >= input.height - 7)
             ) {
-                when (type) {
-                    QRType.ROUND -> canvas.drawOval(
-                        RectF(
-                            outputX.toFloat(),
-                            outputY.toFloat(),
-                            (outputX + circleSize).toFloat(),
-                            (outputY + circleSize).toFloat()
-                        ),
-                        paint
-                    )
-
-                    QRType.SQUARE -> canvas.drawRect(
-                        RectF(
-                            outputX.toFloat(),
-                            outputY.toFloat(),
-                            (outputX + circleSize).toFloat(),
-                            (outputY + circleSize).toFloat()
-                        ),
-                        paint
-                    )
-                }
-
+                continue
+            }
+            val left = (leftPadding + multiple * inputX).toFloat()
+            val right = left + multiple
+            when (type) {
+                QRType.ROUND -> canvas.drawOval(left, top, right, bottom, paint)
+                QRType.SQUARE -> canvas.drawRect(left, top, right, bottom, paint)
             }
         }
     }
@@ -122,46 +96,41 @@ private fun drawFinderPatternStyle(
     y: Int,
     multiple: Int
 ) {
-    val circleDiameter = 7 * multiple
-    val whiteCircleDiameter = 5 * multiple
-    val whiteCircleOffset = multiple
-    val middleDotDiameter = 3 * multiple
-    val middleDotOffset = 2 * multiple
+    val outerSize = 7 * multiple
+    val whiteSize = 5 * multiple
+    val middleDotSize = 3 * multiple
+    // Radii scale with the module size so the style looks the same at any render size.
+    val outerRadius = if (type == QRType.ROUND) 0.8f * multiple else 0f
+    val whiteRadius = if (type == QRType.ROUND) 0.55f * multiple else 0f
 
     paint.color = Color.BLACK
     canvas.drawRoundRect(
-        RectF(
-            x.toFloat(),
-            y.toFloat(),
-            (x + circleDiameter).toFloat(),
-            (y + circleDiameter).toFloat()
-        ),
-        if (type == QRType.ROUND) 15f else 0f,
-        if (type == QRType.ROUND) 15f else 0f,
+        x.toFloat(),
+        y.toFloat(),
+        (x + outerSize).toFloat(),
+        (y + outerSize).toFloat(),
+        outerRadius,
+        outerRadius,
         paint
     )
 
     paint.color = Color.WHITE
     canvas.drawRoundRect(
-        RectF(
-            (x + whiteCircleOffset).toFloat(),
-            (y + whiteCircleOffset).toFloat(),
-            (x + whiteCircleOffset + whiteCircleDiameter).toFloat(),
-            (y + whiteCircleOffset + whiteCircleDiameter).toFloat()
-        ),
-        if (type == QRType.ROUND) 10f else 0f,
-        if (type == QRType.ROUND) 10f else 0f,
+        (x + multiple).toFloat(),
+        (y + multiple).toFloat(),
+        (x + multiple + whiteSize).toFloat(),
+        (y + multiple + whiteSize).toFloat(),
+        whiteRadius,
+        whiteRadius,
         paint
     )
 
     paint.color = Color.BLACK
     canvas.drawOval(
-        RectF(
-            (x + middleDotOffset).toFloat(),
-            (y + middleDotOffset).toFloat(),
-            (x + middleDotOffset + middleDotDiameter).toFloat(),
-            (y + middleDotOffset + middleDotDiameter).toFloat()
-        ),
+        (x + 2 * multiple).toFloat(),
+        (y + 2 * multiple).toFloat(),
+        (x + 2 * multiple + middleDotSize).toFloat(),
+        (y + 2 * multiple + middleDotSize).toFloat(),
         paint
     )
 }
