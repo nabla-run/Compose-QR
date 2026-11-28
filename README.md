@@ -20,7 +20,7 @@ repositories {
 ```
 
 ```kotlin
-implementation("run.nabla:qr:1.0.0")
+implementation("run.nabla:qr:2.0.0")
 ```
 
 ## Screenshots
@@ -33,11 +33,22 @@ Call the QRImage component just like any other Compose component:
 
 ```kotlin
 QRImage(
-    type = QRType.ROUND,
     text = "demo",
-    imageSize = Size(700f, 700f)
+    type = QRType.ROUND,
+    size = DpSize(200.dp, 200.dp)
 )
 ```
+
+The `QRImage` composable takes its size in `Dp` and applies it to the layout, so the
+rendered bitmap matches what is drawn on screen. If you need the raw bitmap (for sharing,
+saving, etc.) use `onBitmapCreate`, which receives a `Result<Bitmap>`.
+
+## Migrating from 1.0
+
+- `imageSize: Size` (pixels) was replaced by `size: DpSize`. For example, `imageSize = Size(700f, 700f)`
+  becomes `size = DpSize(233.dp, 233.dp)` on a 3x density screen.
+- `QRType` moved from `run.nabla.qr.extensions` to `run.nabla.qr`.
+- `onBitmapCreate` now receives `Result<Bitmap>` so render failures can be handled instead of crashing.
 
 ## Contributing
 
