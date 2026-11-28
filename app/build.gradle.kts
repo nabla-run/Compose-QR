@@ -1,8 +1,6 @@
 plugins {
-    kotlin("kapt")
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("com.google.dagger.hilt.android")
 }
 
 android {
@@ -54,7 +52,5 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("com.google.dagger:hilt-android:2.47")
     debugImplementation("androidx.compose.ui:ui-tooling")
-    kapt("com.google.dagger:hilt-android-compiler:2.47")
 }

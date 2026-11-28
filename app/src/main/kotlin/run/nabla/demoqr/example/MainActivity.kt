@@ -12,17 +12,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import dagger.hilt.android.AndroidEntryPoint
-import run.nabla.qr.extensions.QRType
+import run.nabla.qr.QRType
 import run.nabla.qr.view.QRImage
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,14 +41,15 @@ class MainActivity : ComponentActivity() {
                 )
                 Spacer(modifier = Modifier.size(25.dp))
                 QRImage(
+                    text = "demo",
                     type = QRType.ROUND,
-                    text = "demo",
-                    imageSize = Size(700f, 700f)
+                    size = DpSize(200.dp, 200.dp)
                 )
+                Spacer(modifier = Modifier.size(25.dp))
                 QRImage(
-                    type = QRType.SQUARE,
                     text = "demo",
-                    imageSize = Size(700f, 700f)
+                    type = QRType.SQUARE,
+                    size = DpSize(200.dp, 200.dp)
                 )
             }
         }
