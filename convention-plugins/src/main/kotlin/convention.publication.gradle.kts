@@ -70,10 +70,13 @@ publishing {
                 developer {
                     id.set("david-trujillo")
                     name.set("David Trujillo")
+                    email.set("david-trujillo@users.noreply.github.com")
                 }
             }
             scm {
                 url.set("https://github.com/nabla-run/Compose-QR")
+                connection.set("scm:git:git://github.com/nabla-run/Compose-QR.git")
+                developerConnection.set("scm:git:ssh://github.com/nabla-run/Compose-QR.git")
             }
         }
     }
