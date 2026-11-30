@@ -42,7 +42,7 @@ android {
 
 dependencies {
     implementation("androidx.compose.foundation:foundation:1.5.0")
-    implementation("com.google.zxing:core:3.5.2")
+    implementation("com.google.zxing:core:3.5.4")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.12.2")
