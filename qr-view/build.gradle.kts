@@ -41,7 +41,7 @@ android {
 }
 
 dependencies {
-    implementation("androidx.compose.foundation:foundation:1.5.0")
+    implementation("androidx.compose.foundation:foundation:1.13.1")
     implementation("com.google.zxing:core:3.5.2")
 
     testImplementation("junit:junit:4.13.2")
